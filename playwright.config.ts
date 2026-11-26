@@ -1,31 +1,28 @@
-import { defineConfig } from '@playwright/test';
-import path from 'path';
-import type { VSCodeTestOptions, VSCodeWorkerOptions } from 'vscode-test-playwright';
+import {
+  defineConfig,
+  devices,
+  type PlaywrightTestConfig,
+} from "@playwright/test";
+import path from "node:path";
 
-export default defineConfig<VSCodeTestOptions, VSCodeWorkerOptions>({
-  testDir: './tests',
-  fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: 1,
-  reporter: 'html',
-  use: {
-    trace: 'off',
-    vscodeTrace: 'on',
-    extensionDevelopmentPath: path.join(__dirname, 'tests', 'extension')
-  },
-  projects: [
-    {
-      name: 'insiders',
-      use: {
-        vscodeVersion: 'insiders',
-      },
-    },
-    {
-      name: 'release',
-      use: {
-        vscodeVersion: '1.92.2',
-      },
-    },
-  ],
-});
+import type { VSCodeTestOptions } from "#root";
+
+const baseConfig: PlaywrightTestConfig = {
+  expect: { timeout: 5000 },
+  fullyParallel: false,
+  name: "chromium",
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  reporter: "list",
+  testDir: "tests/e2e",
+  testMatch: "**/*.e2e.ts",
+  timeout: 30_000,
+  use: { screenshot: "on", trace: "on", video: "on" },
+};
+
+const customConfig: PlaywrightTestConfig<VSCodeTestOptions> = {
+  use: { extensionDevelopmentPath: path.resolve("tests/extension") },
+};
+
+const config = defineConfig(baseConfig, customConfig);
+
+export default config;

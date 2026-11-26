@@ -1,0 +1,22 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "workbench.colorCustomizations": {
+      "activityBar.background": "#44cf0510",
+      "sideBar.border": "#44cf05",
+      "sideBarActivityBarTop.border": "#44cf05",
+      "sideBarSectionHeader.background": "#44cf0560",
+      "sideBarSectionHeader.border": "#44cf05",
+      "sideBarTitle.background": "#44cf0560",
+      "sideBarTitle.border": "#44cf05",
+      "statusBar.background": "#44cf0550",
+      "tab.activeBackground": "#44cf0530",
+      "tab.activeBorder": "#44cf05",
+      "tab.border": "#44cf0550",
+      "tab.unfocusedActiveBackground": "#44cf0520",
+      "tab.unfocusedActiveBorder": "#44cf0575",
+      "titleBar.activeBackground": "#44cf0520",
+      "titleBar.border": "#44cf05",
+    },
+  },
+}

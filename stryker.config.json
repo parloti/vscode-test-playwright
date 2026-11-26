@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "checkers": ["typescript"],
+  "dryRunTimeoutMinutes": 30,
+  "ignorePatterns": [
+    "**/.angular/",
+    "**/.playwright-mcp/",
+    "**/.stryker-tmp/",
+    "**/.user-data/",
+    "**/coverage/",
+    "**/dist/",
+    "**/docs/api/",
+    "**/logs/",
+    "**/reports/",
+    "**/temp/",
+    "**/test-results/",
+    "**/tmp/"
+  ],
+  "ignoreStatic": true,
+  "incremental": true,
+  "reporters": ["progress", "clear-text", "json"],
+  "testRunner": "vitest",
+  "thresholds": { "break": 30, "high": 90, "low": 60 },
+  "tsconfigFile": "tsconfig.app.json"
+}

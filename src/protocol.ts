@@ -1,46 +1,63 @@
-export type MessageRequestDataMap = {
-  'invokeMethod':  {
-    objectId?: number;
+export interface MessageRequestDataMap {
+  invokeMethod: {
     fn: string;
-    params: any;
+
+    objectId?: number;
+
+    params: SerializedValue[];
+
     returnHandle?: boolean;
   };
-  'release': {
-    objectId?: number;
-    dispose?: boolean;
-  };
-  'registerEvent': {
-    objectId?: number;
-  };
-  'unregisterEvent': {
-    objectId?: number;
-  };
-};
 
-export type VSCodeHandleObject = {
-  __vscodeHandle: true | 'eventEmitter';
-  objectId: number;
-};
+  registerEvent: { objectId?: number };
 
-export type MessageResponseDataMap = {
-  'invokeMethod':  {
-    error?: any;
-    result?: VSCodeHandleObject | any;
-  };
-  'release': void;
-  'registerEvent': void;
-  'unregisterEvent': void;
-  'dispatchEvent': {
-    objectId?: number;
-    event: any;
-  };
-};
+  release: { dispose?: boolean; objectId?: number };
 
-type Message<Map extends Object, K extends keyof Map = keyof Map> = {
-  op: K;
-  id?: number;
-  data: Map[K];
+  unregisterEvent: { objectId?: number };
+}
+
+export interface MessageResponseDataMap {
+  dispatchEvent: { event: unknown; objectId?: number };
+
+  invokeMethod: { error?: RemoteErrorData; result?: unknown };
+
+  registerEvent: undefined;
+
+  release: undefined;
+
+  unregisterEvent: undefined;
+}
+
+export interface RemoteErrorData {
+  message: string;
+
+  stack?: string;
 }
 
 export type RequestMessage = Message<MessageRequestDataMap>;
+
 export type ResponseMessage = Message<MessageResponseDataMap>;
+
+export type SerializedValue =
+  | boolean
+  | null
+  | number
+  | SerializedValue[]
+  | string
+  | undefined
+  | VSCodeHandleObject
+  | { [key: string]: SerializedValue };
+
+export interface VSCodeHandleObject {
+  __vscodeHandle: "eventEmitter" | true;
+
+  objectId: number;
+}
+
+interface Message<Map extends object, K extends keyof Map = keyof Map> {
+  data: Map[K];
+
+  id?: number;
+
+  op: K;
+}
