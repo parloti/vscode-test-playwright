@@ -36,7 +36,7 @@ jobs:
         run: npx patch-package
 
       - name: ✅ Run validation gate
-        run: npm run validate
+        run: xvfb-run -a npm run validate
 
   pull-request:
     name: 🔀 PR to develop
