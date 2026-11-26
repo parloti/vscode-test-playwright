@@ -23,7 +23,9 @@ export const workerFixtures: VSCodeFixtures = {
     async ({}, use) => {
       const temporaryDirectories: string[] = [];
       await use(async () => {
-        const tempDirName = path.join(os.tmpdir(), "pwtest-");
+        const temporaryRoot =
+          process.platform === "darwin" ? "/tmp" : os.tmpdir();
+        const tempDirName = path.join(temporaryRoot, "pwtest-");
         const temporaryDirectory = await fs.promises.mkdtemp(tempDirName);
         const tempDir = await fs.promises.realpath(temporaryDirectory);
         await fs.promises.mkdir(tempDir, { recursive: true });
