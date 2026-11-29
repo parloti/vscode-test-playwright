@@ -1,9 +1,16 @@
+import type { BrowserContext } from "@playwright/test";
+
 import * as cp from "node:child_process";
 import * as readline from "node:readline";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TestEventTarget } from "./__tests__";
-import { getTraceMode, shouldCaptureTrace, waitForLine } from "./utils";
+import {
+  getTraceMode,
+  shouldCaptureTrace,
+  startContextTracing,
+  waitForLine,
+} from "./utils";
 
 vi.mock(import("node:readline"));
 
@@ -66,6 +73,64 @@ describe(shouldCaptureTrace, () => {
     testInfo.retry = 0;
 
     expect(shouldCaptureTrace("off", testInfo)).toBe(false);
+  });
+});
+
+/**
+ * Build a minimal browser context double for tracing tests.
+ * @param start The mocked `tracing.start` implementation.
+ * @returns A context-like object accepted by `startContextTracing`.
+ * @example
+ * ```ts
+ * const context = createTracingContext(vi.fn());
+ * ```
+ */
+function createTracingContext(start: ReturnType<typeof vi.fn>) {
+  return { tracing: { start } } as unknown as BrowserContext;
+}
+
+describe(startContextTracing, () => {
+  it("resolves true when tracing starts successfully", async () => {
+    const start = vi.fn().mockResolvedValue(undefined);
+
+    await expect(
+      startContextTracing(createTracingContext(start), { title: "test" }),
+    ).resolves.toBe(true);
+    expect(start).toHaveBeenCalledWith({ title: "test" });
+  });
+
+  it("returns false and warns once when tracing was already started", async () => {
+    const start = vi
+      .fn()
+      .mockRejectedValue(new Error("Tracing has been already started"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => void 0);
+    const context = createTracingContext(start);
+
+    await expect(startContextTracing(context, {})).resolves.toBe(false);
+    await expect(startContextTracing(context, {})).resolves.toBe(false);
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("Tracing was already started"),
+    );
+  });
+
+  it("handles non-Error rejections with a matching message", async () => {
+    const start = vi.fn().mockRejectedValue("tracing has been already started");
+    vi.spyOn(console, "warn").mockImplementation(() => void 0);
+
+    await expect(
+      startContextTracing(createTracingContext(start), {}),
+    ).resolves.toBe(false);
+  });
+
+  it("rethrows unrelated tracing errors", async () => {
+    const error = new Error("disk full");
+    const start = vi.fn().mockRejectedValue(error);
+
+    await expect(
+      startContextTracing(createTracingContext(start), {}),
+    ).rejects.toBe(error);
   });
 });
 
@@ -162,6 +227,19 @@ describe(waitForLine, () => {
     childProcess.emit("error", error);
 
     await expect(promise).rejects.toBe(error);
+  });
+
+  it("wraps non-Error listener registration failures", async () => {
+    vi.mocked(readline.createInterface).mockReturnValue({
+      close: vi.fn(),
+      on: vi.fn(() => {
+        throw "stream exploded" as unknown as Error;
+      }),
+    } as unknown as ReturnType<typeof readline.createInterface>);
+
+    await expect(waitForLine(childProcess, /ready/)).rejects.toThrow(
+      "stream exploded",
+    );
   });
 
   it("preserves Error listener registration failures", async () => {

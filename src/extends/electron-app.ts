@@ -16,6 +16,7 @@ import {
   getAvailablePort,
   getTraceMode,
   shouldCaptureTrace,
+  startContextTracing,
   vscodeTestServerPromises,
   waitForLine,
 } from "./utils";
@@ -198,8 +199,7 @@ async function startElectronApp(
       if (screenshots !== undefined) tracingOptions.screenshots = screenshots;
       if (snapshots !== undefined) tracingOptions.snapshots = snapshots;
       if (sources !== undefined) tracingOptions.sources = sources;
-      await context.tracing.start(tracingOptions);
-      traceStarted = true;
+      traceStarted = await startContextTracing(context, tracingOptions);
     }
 
     await use(electronApp);

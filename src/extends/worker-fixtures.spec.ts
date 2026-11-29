@@ -83,6 +83,24 @@ describe("worker fixtures", () => {
     expect(fs.existsSync(directory)).toBe(false);
   });
 
+  it("uses /tmp as the temporary root on macOS", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(process, "platform");
+    const originalMkdtemp = fs.promises.mkdtemp;
+    vi.spyOn(fs.promises, "mkdtemp").mockImplementation((prefix: string) => {
+      expect(prefix).toBe(path.join("/tmp", "pwtest-"));
+      return originalMkdtemp(path.join(os.tmpdir(), "pwtest-"));
+    });
+    Object.defineProperty(process, "platform", { value: "darwin" });
+
+    try {
+      await runFixture("_createTempDir", {}, async (factory) => {
+        await factory();
+      });
+    } finally {
+      if (descriptor) Object.defineProperty(process, "platform", descriptor);
+    }
+  });
+
   it("warns when a worker temporary directory cannot be removed", async () => {
     const error = new Error("directory is busy");
     let directory = "";
@@ -132,11 +150,13 @@ describe("worker fixtures", () => {
     const target = new TestEventTarget();
     const listener = vi.fn();
 
-    target.on("ready", listener);
+    target.once("ready", listener);
     target.emit("ready", "payload");
+    target.emit("ready", "ignored");
 
+    expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith("payload");
-    expect(target.listenerCount("ready")).toBe(1);
+    expect(target.listenerCount("ready")).toBe(0);
 
     target.removeListener("missing", vi.fn());
     target.removeListener("ready", listener);
@@ -173,6 +193,24 @@ describe("worker fixtures", () => {
       rootHandle = value;
     });
     expect(rootHandle).toBe(evaluator.rootHandle());
+  });
+
+  it("skips internal page lookup when Playwright does not expose _toImpl", async () => {
+    const launched = await runElectronFixture();
+
+    await runFixture(
+      "_evaluator",
+      {
+        electronApp: launched.captured,
+        playwright: {},
+        vscodeRpcTimeout: 0,
+        vscodeTrace: "on",
+      },
+      (evaluator) => {
+        expect(evaluator).toBeDefined();
+      },
+      launched.testInfo,
+    );
   });
 
   it("continues when Playwright cannot expose the internal page", async () => {

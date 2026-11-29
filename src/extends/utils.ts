@@ -1,4 +1,5 @@
 import type {
+  BrowserContext,
   PlaywrightWorkerOptions,
   TestInfo,
   TraceMode,
@@ -49,6 +50,48 @@ export function shouldCaptureTrace(
     return true;
 
   return false;
+}
+
+const TRACING_ALREADY_STARTED = /tracing has been already started/i;
+// Warn once per worker process; intentionally not reset between tests.
+const externalTracingWarning = { emitted: false };
+
+/**
+ * Start tracing on a browser context, tolerating traces owned by Playwright.
+ * Playwright Test auto-starts tracing on every browser context — including
+ * CDP-connected ones — when `use.trace` is enabled, which makes a second
+ * `tracing.start` call fail. When that happens the external trace is left
+ * running and this function reports that tracing was not started here.
+ * @param context The browser context to trace.
+ * @param options Options forwarded to `context.tracing.start`.
+ * @returns Whether this call started the trace.
+ * @example
+ * ```ts
+ * const started = await startContextTracing(context, { title: testInfo.title });
+ * ```
+ */
+export async function startContextTracing(
+  context: BrowserContext,
+  options: Parameters<BrowserContext["tracing"]["start"]>[0],
+): Promise<boolean> {
+  try {
+    await context.tracing.start(options);
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!TRACING_ALREADY_STARTED.test(message)) throw error;
+    if (!externalTracingWarning.emitted) {
+      externalTracingWarning.emitted = true;
+      console.warn(
+        "[vscode-test-playwright] Tracing was already started on the VS Code " +
+          "context (typically by Playwright's `use.trace` option). Skipping " +
+          "`vscodeTrace` for this test; Playwright's trace will be attached " +
+          "instead. To use `vscodeTrace` options, set `use: { trace: 'off' }` " +
+          "in your Playwright config.",
+      );
+    }
+    return false;
+  }
 }
 
 /**

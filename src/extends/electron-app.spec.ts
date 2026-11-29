@@ -33,6 +33,7 @@ vi.mock(import("@vscode/test-electron"), () => ({
 afterEach(async () => {
   await cleanupTemporaryDirectories();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 describe("electronApp fixture", () => {
@@ -165,6 +166,55 @@ describe("electronApp fixture", () => {
     });
 
     expect(tracing.start).toHaveBeenCalledWith({ title: "fixture test" });
+  });
+
+  it("continues when tracing was already started externally", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => void 0);
+    const tracing = {
+      start: vi.fn(() =>
+        Promise.reject(
+          new Error("tracing.start: Tracing has been already started"),
+        ),
+      ),
+      stop: vi.fn(),
+    };
+    let fixtureUsed = false;
+
+    await runElectronFixture({
+      browserContext: {
+        pages: vi.fn(() => []),
+        tracing,
+        waitForEvent: vi.fn(),
+      },
+      fixtureOverrides: { vscodeTrace: "on" },
+      use: () => {
+        fixtureUsed = true;
+      },
+    });
+
+    expect(fixtureUsed).toBe(true);
+    expect(tracing.stop).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("already started"),
+    );
+  });
+
+  it("rethrows tracing start failures unrelated to an active trace", async () => {
+    const tracing = {
+      start: vi.fn(() => Promise.reject(new Error("CDP connection lost"))),
+      stop: vi.fn(),
+    };
+
+    await expect(
+      runElectronFixture({
+        browserContext: {
+          pages: vi.fn(() => []),
+          tracing,
+          waitForEvent: vi.fn(),
+        },
+        fixtureOverrides: { vscodeTrace: "on" },
+      }),
+    ).rejects.toThrow("CDP connection lost");
   });
 
   it("does not save retain traces when the test passes", async () => {
