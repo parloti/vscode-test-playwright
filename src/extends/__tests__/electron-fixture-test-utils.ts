@@ -34,7 +34,7 @@ interface ElectronFixtureOptions {
   browserContext?: BrowserContextDouble;
   browserContextUnavailable?: boolean;
   connectError?: Error;
-  entry?: "commonjs" | "compiled" | "missing";
+  entry?: "compiled" | "missing";
   fixtureOverrides?: Record<string, unknown>;
   infoOverrides?: Record<string, unknown>;
   lineMatch?: RegExpMatchArray;
@@ -77,6 +77,18 @@ export async function runElectronFixture(
   const root = await makeTemporaryDirectory();
   await prepareElectronFixture(root);
   if (options.entry === "compiled") {
+    const actualFs = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const sourceEntry = path.resolve(
+      import.meta.dirname,
+      "..",
+      "..",
+      "injected",
+      "index.ts",
+    );
+    vi.mocked(fs.existsSync).mockImplementation(
+      (candidate) =>
+        candidate !== sourceEntry && actualFs.existsSync(candidate),
+    );
     await fs.promises.rm(path.join(root, "src"), { recursive: true });
     await fs.promises.mkdir(path.join(root, "dist", "injected"), {
       recursive: true,

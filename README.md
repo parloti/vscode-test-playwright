@@ -93,6 +93,11 @@ npx playwright test
 
 The generated Playwright report includes VS Code traces, which help diagnose locator and UI failures.
 
+## Development
+
+- `npm run e2e` runs the tests against TypeScript source.
+- `npm run build` produces the package used for publishing.
+
 ## Recording a test
 
 > **Note:** This is an experimental feature.

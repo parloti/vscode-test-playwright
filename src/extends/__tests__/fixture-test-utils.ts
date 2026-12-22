@@ -226,8 +226,8 @@ export async function prepareElectronFixture(root: string) {
     recursive: true,
   });
   await fs.promises.writeFile(
-    path.join(root, "src", "injected", "index.cjs"),
-    "module.exports = {};",
+    path.join(root, "src", "injected", "index.ts"),
+    "export {};",
   );
 }
 

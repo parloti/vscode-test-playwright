@@ -1,3 +1,5 @@
+import { constants, runInThisContext } from "node:vm";
+
 import type {
   MessageRequestDataMap,
   MessageResponseDataMap,
@@ -65,6 +67,7 @@ export async function invokeMethod(
  * ```
  */
 function compileRemoteFunction(fn: string): RemoteFunction {
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- Remote invocation intentionally evaluates function source.
-  return (new Function(`return ${fn}`) as () => RemoteFunction)();
+  return runInThisContext(`(${fn})`, {
+    importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+  }) as RemoteFunction;
 }

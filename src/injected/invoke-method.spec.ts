@@ -40,6 +40,24 @@ describe("invokeMethod", () => {
     });
   });
 
+  it("supports dynamic imports in remote functions", async () => {
+    await withRunningServer(async ({ mock }) => {
+      mock.emitMessage(
+        JSON.stringify({
+          data: {
+            fn: "async () => typeof (await import('node:v8')).setFlagsFromString",
+            params: [],
+          },
+          id: 1,
+          op: "invokeMethod",
+        }),
+      );
+
+      const response = await waitForResponse(mock, 1);
+      expect(response.data).toStrictEqual({ result: "function" });
+    });
+  });
+
   it("invokes methods on a tracked object id", async () => {
     await withRunningServer(async ({ mock }) => {
       mock.emitMessage(
