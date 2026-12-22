@@ -95,31 +95,31 @@
   "dependencies": {
     "json5": "^2.2.3",
     "proper-lockfile": "^4.1.2",
-    "ws": "^8.23.0"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@codeperfect/commitlint-config-emoji": "^1.1.0",
     "@codeperfect/eslint-config": "^2.10.0",
-    "@codeperfect/eslint-plugin": "^3.14.0",
+    "@codeperfect/eslint-plugin": "^3.15.0",
     "@codeperfect/task-runner": "^2.0.0",
     "@commitlint/cz-commitlint": "^21.3.0",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.2",
     "@eslint/markdown": "^9.1.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/typescript-checker": "^10.2.0",
     "@stryker-mutator/vitest-runner": "^10.2.0",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^26.6.12",
     "@types/proper-lockfile": "^4.1.4",
-    "@types/vscode": "^1.146.0",
+    "@types/vscode": "^1.150.0",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
     "chalk": "^6.0.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -136,7 +136,7 @@
     "jiti": "^2.7.0",
     "lint-staged": "^17.7.1",
     "patch-package": "^8.0.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "semantic-release": "^26.0.3",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3",
@@ -144,7 +144,7 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/vscode": "^1.60.0"
+    "@playwright/test": "^1.66.1",
+    "@types/vscode": "^1.150.0"
   }
 }
